@@ -1,0 +1,54 @@
+# ざっくり概要
+MSDetourの`DetourFunction()`の第一引数には、フック対象のvirtual関数の先頭アドレスを渡さなければいけないのですが、その際`void*`をうまく使うことでコード量を大幅に減らせることがわかりました。でもこれはどういうことなのかパッと見よくわからないので、それについて解説を残そうと思います。
+
+まず以下の画像はコードの全体です。
+
+```cpp
+void*** pSubgunVtable = *reinterpret_cast<void****>(*reinterpret_cast<uintptr_t*>(Modulebase + baseOffset) + subgunOffset);
+oShoot = reinterpret_cast<tShoot>(DetourFunction(reinterpret_cast<PBYTE>((*pSubgunVtable)[4]), reinterpret_cast<PBYTE>(hShoot)));
+```
+
+以下の画像の紫のラインのポインタが指す値(`0x00463810`)が`DetourFunction()`の第一引数に渡す値です。(つまりvirtual関数の先頭アドレス)
+
+![memoryView1](https://user-images.githubusercontent.com/33578715/95649996-5d263000-0b13-11eb-9bca-6f7115c26f99.png)
+
+# 本題
+
+
+1行目の段階でとあるメモリアドレスを`void***`型に変換して`pSubgunVtable`という変数に代入しています。
+
+```cpp
+void*** pSubgunVtable = *reinterpret_cast<void****>(*reinterpret_cast<uintptr_t*>(Modulebase + baseOffset) + subgunOffset);
+```
+
+そして`pSubgunVtable`を出力してみると、`0x00EBAAD8`が入っていることがわかりました。(下画像の紫ラインですね)
+
+![memoryView2](https://user-images.githubusercontent.com/33578715/95650148-3b797880-0b14-11eb-9ba9-56458aa5a043.png)
+
+---
+
+試しに`*pSubgunVtable`の中身を出力してみると、`0x004EA65C`が出力されます。
+`0x004EA65C`をメモリビューで見てみると、SubgunクラスのV-table配列の1つ目のvirtual関数のアドレスであることがわかります。(下画像の紫のライン)
+
+`*pSubgunVtable`は`pSubgunVtable`を一度デリファレンスしているため、`void**`型になります。
+
+V-tableというのはそもそも、**各virtual関数の先頭アドレスへのポインタの配列**ですので、`void**`とは「"ポインタの配列"の先頭アドレス」を表すということがわかります。
+二つある`*`のうち一つは配列の意味を表すんですね。
+
+![vtableArray](https://user-images.githubusercontent.com/33578715/95651885-d0ce3a00-0b1f-11eb-8f2b-a4bb3c83bc4f.png)
+
+---
+
+ちなみに以下の二つのコードは同じ意味です。
+
+```cpp
+(*pSubgunVtable)[4] //0x463810
+```
+
+```cpp
+void** ps = *pSubgunVtable; //0x004EA65C
+ps[4] //0x463810
+```
+
+このとき`ps[4]`は`void*`型です。
+ただ`ps[4]`に入っているのは`0x463810`というアドレスで、これはvirtual関数の先頭アドレスでしかないのでポインタではないはずですがなぜかvoidのポインタということになっています。これはよくわかりません。
