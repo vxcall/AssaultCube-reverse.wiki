@@ -32,7 +32,7 @@ void*** pSubgunVtable = *reinterpret_cast<void****>(*reinterpret_cast<uintptr_t*
 
 `*pSubgunVtable`は`pSubgunVtable`を一度デリファレンスしているため、`void**`型になります。
 
-V-tableというのはそもそも、**各virtual関数の先頭アドレスへのポインタの配列**ですので、`void**`とは「"ポインタの配列"の先頭アドレス」を表すということがわかります。
+V-tableというのはそもそも、**各virtual関数ポインタの配列**ですので、`void**`とは「"ポインタの配列"の先頭アドレス」を表すということがわかります。
 二つある`*`のうち一つは配列の意味を表すんですね。
 
 ![vtableArray](https://user-images.githubusercontent.com/33578715/95651885-d0ce3a00-0b1f-11eb-8f2b-a4bb3c83bc4f.png)
