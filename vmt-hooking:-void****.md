@@ -14,7 +14,6 @@ oShoot = reinterpret_cast<tShoot>(DetourFunction(reinterpret_cast<PBYTE>((*pSubg
 
 # 本題
 
-
 1行目の段階でとあるメモリアドレスを`void***`型に変換して`pSubgunVtable`という変数に代入しています。
 
 ```cpp
@@ -47,8 +46,11 @@ V-tableというのはそもそも、**各virtual関数ポインタの配列**�
 
 ```cpp
 void** ps = *pSubgunVtable; //0x004EA65C
-ps[4] //0x463810
+void* ps4 = ps[4] //0x463810
 ```
 
-このとき`ps[4]`は`void*`型です。
-ただ`ps[4]`に入っているのは`0x463810`というアドレスで、これは5つめのvirtual関数の先頭アドレスでしかないのでポインタではないはずですがなぜかvoidのポインタということになっています。これはよくわかりません。
+このとき`ps4`は`void*`型です。
+
+`void*`型はポインタ以外の値も普通に入るので、この場合は`0x463810`がvoid*型として入っていることになります。
+
+`ps4`と`(*pSubgunVtable)[4]`は同じものなので、結果的に「`(*pSubgunVtable)`はvoid*型で`0x463810`を持つ」ということが成り立ちます。なのでこれを`DetourFunction`の第一引数に渡せるというわけです。
