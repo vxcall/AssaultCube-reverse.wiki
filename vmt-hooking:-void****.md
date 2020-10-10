@@ -38,11 +38,10 @@ V-tableというのはそもそも、**各virtual関数ポインタの配列**�
 
 ---
 
-ちなみに以下の二つのコードは同じ意味です。
+さて、最後に`(*pSubgunVtable)[4]`の意味について解説します。
+分かりやすいように少し分解したコードを載せておきます。
 
-```cpp
-(*pSubgunVtable)[4] //0x463810
-```
+以下の`ps4`が`(*pSubgunVtable)[4]`と同義です
 
 ```cpp
 void** ps = *pSubgunVtable; //0x004EA65C
