@@ -9,6 +9,7 @@ oShoot = reinterpret_cast<tShoot>(DetourFunction(reinterpret_cast<PBYTE>((*pSubg
 ```
 
 以下の画像の紫のラインのポインタが指す値(`0x00463810`)が`DetourFunction()`の第一引数に渡す値です。(つまりvirtual関数の先頭アドレス)
+このページでは「なぜ`(*pSubgunVtable)[4]`の値が`0x00463810`になるのか」という部分の解明を目的とした解説をします。
 
 ![memoryView1](https://user-images.githubusercontent.com/33578715/95649996-5d263000-0b13-11eb-9bca-6f7115c26f99.png)
 
