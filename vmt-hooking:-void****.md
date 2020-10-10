@@ -1,7 +1,7 @@
 # ざっくり概要
 MSDetourの`DetourFunction()`の第一引数には、フック対象のvirtual関数の先頭アドレスを渡さなければいけないのですが、その際`void*`をうまく使うことでコード量を大幅に減らせることがわかりました。でもこれはどういうことなのかパッと見よくわからないので、それについて解説を残そうと思います。
 
-まず以下の画像はコードの全体です。
+まず以下はコードの全体です。
 
 ```cpp
 void*** pSubgunVtable = *reinterpret_cast<void****>(*reinterpret_cast<uintptr_t*>(Modulebase + baseOffset) + subgunOffset);
